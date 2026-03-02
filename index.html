@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>喵语加密器 (校验版)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FFA502;
+            --primary-dark: #FF8C00;
+            --primary-light: #FFD180;
+            --bg-light: #FFF7E6;
+            --bg-card: #FFFFFF;
+            --text-dark: #2F3542;
+            --text-light: #747D8C;
+            --success: #2ED573;
+            --error: #FF4757;
+            --warning: #FFA502;
+            --border: #FFE0B2;
+            --shadow: rgba(255, 165, 2, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(255, 165, 2, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 165, 2, 0.08) 0%, transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .label-text {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .label-icon {
+            font-size: 1.2rem;
+        }
+
+        .mode-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .mode-encrypt {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .mode-decrypt {
+            background: #E8F5E9;
+            color: var(--success);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #FFFEFC;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 165, 2, 0.15);
+        }
+
+        textarea::placeholder {
+            color: #B2BEC3;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+
+        .btn {
+            padding: 0.85rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 165, 2, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 165, 2, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-icon {
+            background: var(--bg-light);
+            color: var(--text-light);
+            padding: 0.85rem;
+            border: none;
+        }
+
+        .btn-icon:hover {
+            background: var(--border);
+            color: var(--primary);
+        }
+
+        .output-group {
+            position: relative;
+        }
+
+        .output-group textarea {
+            background: #FFFEF9;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+            color: var(--primary-dark);
+            line-height: 1.8;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+        }
+
+        .alert-box {
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            border: 1px solid var(--success);
+            color: #1B5E20;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            border: 1px solid var(--error);
+            color: #B71C1C;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            border: 1px solid var(--warning);
+            color: #E65100;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFECB3 100%);
+            border: 1px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.25rem;
+            font-size: 0.85rem;
+            color: #5D4037;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #3E2723;
+        }
+
+        .checksum-info {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border: 1px solid #90CAF9;
+            border-radius: 12px;
+            padding: 0.85rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: #1565C0;
+        }
+
+        .checksum-info code {
+            background: rgba(255,255,255,0.7);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.3rem;
+                font-size: 0.9rem;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .cat-decoration {
+            position: fixed;
+            font-size: 3rem;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .cat-1 { top: 10%; left: 5%; transform: rotate(-15deg); }
+        .cat-2 { bottom: 15%; right: 8%; transform: rotate(10deg); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="cat-decoration cat-1">🐱</div>
+    <div class="cat-decoration cat-2">🐈</div>
+
+    <div class="container">
+        <header>
+            <div class="logo">🐾</div>
+            <h1>喵语加密器 (校验版)</h1>
+            <p class="subtitle">支持完整性校验的喵~加密语言</p>
+        </header>
+
+        <div class="card">
+            <div id="alertBox" class="alert-box"></div>
+
+            <div class="input-group">
+                <div class="label">
+                    <span class="label-text">
+                        <span class="label-icon">✍️</span>
+                        输入文本
+                    </span>
+                    <span class="mode-badge mode-encrypt" id="modeBadge">加密模式</span>
+                </div>
+                <textarea
+                    id="inputText"
+                    placeholder="输入要转换的文字... 支持中文、英文、emoji等所有Unicode字符"
+                ></textarea>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="encodeBtn" onclick="encodeText()">
+                    <span>🔐</span> 加密
+                </button>
+                <button class="btn btn-secondary" id="decodeBtn" onclick="decodeText()">
+                    <span>🔓</span> 解密
+                </button>
+                <button class="btn btn-icon" onclick="clearAll()" title="清空">
+                    <span>🗑️</span>
+                </button>
+            </div>
+
+            <div class="input-group output-group">
+                <div class="label">
+                    <span class="label-text">
+                        <span class="label-icon">🐱</span>
+                        转换结果
+                    </span>
+                </div>
+                <textarea
+                    id="outputText"
+                    placeholder="转换结果将显示在这里..."
+                    readonly
+                ></textarea>
+                <button class="copy-btn" id="copyBtn" onclick="copyResult()">
+                    <span>📋</span> 复制
+                </button>
+            </div>
+
+            <div class="checksum-info" id="checksumInfo" style="display: none;">
+                <strong>🔍 校验信息：</strong>
+                <span id="checksumText"></span>
+            </div>
+
+            <div class="info-box">
+                <strong>💡 使用说明：</strong><br>
+                • <strong>加密：</strong>将普通文字转换为"喵~"格式的加密语言，并自动添加校验码<br>
+                • <strong>解密：</strong>将"喵~"加密语言还原为原文，自动验证完整性<br>
+                • <strong>校验规则：</strong>相邻喵~之间只能有一个~，喵可以多个<br>
+                • <strong>校验码：</strong>使用"喵呜~N~喵呜"格式，N为校验值(0-9)<br>
+                • <strong>手打检测：</strong>缺失校验码或校验失败时将提示错误
+            </div>
+        </div>
+
+        <footer>
+            <p>Made with 🐾 Ryokuryuneko</p>
+        </footer>
+    </div>
+
+    <script>
+        // 常量定义
+        const CHECKSUM_PREFIX = '喵呜~';
+        const CHECKSUM_SUFFIX = '~喵呜';
+
+        // 显示提示信息
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = 'alert-box alert-' + type + ' show';
+            alertBox.textContent = message;
+        }
+
+        // 隐藏提示信息
+        function hideAlert() {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = 'alert-box';
+        }
+
+        // 更新校验信息显示
+        function updateChecksumInfo(visible, text) {
+            const info = document.getElementById('checksumInfo');
+            const textSpan = document.getElementById('checksumText');
+            if (visible) {
+                info.style.display = 'block';
+                textSpan.textContent = text;
+            } else {
+                info.style.display = 'none';
+            }
+        }
+
+        // 统计字符串中"喵"的数量
+        function countMeow(str) {
+            let count = 0;
+            for (const char of str) {
+                if (char === '喵') {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        // 加密函数：将文本转换为喵~语
+        function encodeText() {
+            const input = document.getElementById('inputText').value;
+            if (!input) {
+                showAlert('请先输入要加密的内容！', 'warning');
+                document.getElementById('inputText').focus();
+                return;
+            }
+
+            hideAlert();
+            updateChecksumInfo(false);
+
+            try {
+                // 步骤一：将文本转换为UTF-8字节数组
+                const encoder = new TextEncoder();
+                const bytes = encoder.encode(input);
+
+                // 步骤二：将字节数组转换为Big Integer
+                let bigInt = 0n;
+                for (const byte of bytes) {
+                    bigInt = bigInt * 256n + BigInt(byte);
+                }
+
+                // 步骤三：将Big Integer转换为Base-4字符串
+                let base4 = '';
+                if (bigInt === 0n) {
+                    base4 = '0';
+                } else {
+                    while (bigInt > 0n) {
+                        const digit = Number(bigInt % 4n);
+                        base4 = digit.toString() + base4;
+                        bigInt = bigInt / 4n;
+                    }
+                }
+
+                // 步骤四：将Base-4数字映射为喵序列
+                // 0=喵, 1=喵喵, 2=喵喵喵, 3=喵喵喵喵
+                let body = '';
+                for (let i = 0; i < base4.length; i++) {
+                    const digit = parseInt(base4[i]);
+                    const meowCount = digit + 1;
+                    body += '喵'.repeat(meowCount);
+                    if (i < base4.length - 1) {
+                        body += '~';
+                    }
+                }
+
+                // 步骤五：生成校验码
+                const meowCount = countMeow(body);
+                const checksumValue = meowCount % 10;
+                const checksumMeow = '喵'.repeat(checksumValue + 1);
+                const checksum = CHECKSUM_PREFIX + checksumMeow + CHECKSUM_SUFFIX;
+
+                // 步骤六：组合结果
+                const result = body + checksum;
+
+                document.getElementById('outputText').value = result;
+
+                // 显示校验信息
+                updateChecksumInfo(true, `主体喵数量: ${meowCount}，校验值: ${checksumValue}，校验码: ${checksum}`);
+                showAlert('加密成功！校验码已添加。', 'success');
+
+                // 更新模式显示
+                document.getElementById('modeBadge').textContent = '加密模式';
+                document.getElementById('modeBadge').className = 'mode-badge mode-encrypt';
+
+            } catch (error) {
+                showAlert('加密失败：' + error.message, 'error');
+            }
+        }
+
+        // 解密函数：将喵~语还原为文本
+        function decodeText() {
+            const input = document.getElementById('inputText').value.trim();
+            if (!input) {
+                showAlert('请先输入要解密的内容！', 'warning');
+                document.getElementById('inputText').focus();
+                return;
+            }
+
+            hideAlert();
+            updateChecksumInfo(false);
+
+            // 步骤一：验证输入格式（允许喵、~、呜三种字符，因为校验码包含"呜"）
+            if (!/^[喵~呜]+$/.test(input)) {
+                showAlert('解密失败！输入包含无效字符，请输入正确的喵~加密语言。', 'error');
+                document.getElementById('inputText').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('inputText').classList.remove('shake');
+                }, 400);
+                return;
+            }
+
+            // 步骤二：检查校验码是否存在
+            if (!input.includes(CHECKSUM_PREFIX) || !input.includes(CHECKSUM_SUFFIX)) {
+                showAlert('⚠️ 校验码缺失！此内容可能是手打输入或不完整复制。\n\n完整喵语应包含首尾的"喵呜~"和"~喵呜"校验标记，请确认是否复制完整。', 'error');
+                document.getElementById('inputText').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('inputText').classList.remove('shake');
+                }, 400);
+                return;
+            }
+
+            // 步骤三：提取校验码和主体
+            const prefixIndex = input.indexOf(CHECKSUM_PREFIX);
+            const suffixIndex = input.lastIndexOf(CHECKSUM_SUFFIX);
+
+            if (prefixIndex === -1 || suffixIndex === -1 || prefixIndex >= suffixIndex) {
+                showAlert('⚠️ 校验码格式错误！请检查校验标记是否完整。', 'error');
+                return;
+            }
+
+            const body = input.substring(0, prefixIndex);
+            const checksumPart = input.substring(prefixIndex + CHECKSUM_PREFIX.length, suffixIndex);
+
+            // 步骤四：提取并验证校验值
+            const expectedChecksumMeowCount = countMeow(checksumPart);
+            const expectedChecksumValue = (expectedChecksumMeowCount - 1) % 10;
+
+            const actualMeowCount = countMeow(body);
+            const actualChecksumValue = actualMeowCount % 10;
+
+            // 显示校验信息
+            updateChecksumInfo(true, `主体喵数量: ${actualMeowCount}，期望校验值: ${actualChecksumValue}，实际校验值: ${expectedChecksumValue}`);
+
+            // 步骤五：校验值对比
+            if (actualChecksumValue !== expectedChecksumValue) {
+                showAlert(`⚠️ 校验失败！检测到内容被篡改或输入错误。\n\n喵~数量校验不匹配（期望: ${actualChecksumValue}，实际: ${expectedChecksumValue}），可能是漏打、多打或少打了喵~，请重新复制完整内容。`, 'error');
+                document.getElementById('inputText').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('inputText').classList.remove('shake');
+                }, 400);
+                return;
+            }
+
+            // 步骤六：解析Base-4字符串
+            try {
+                const segments = body.split('~');
+                let base4 = '';
+
+                for (const segment of segments) {
+                    const meowCount = countMeow(segment);
+                    const digit = meowCount - 1;
+                    if (digit < 0 || digit > 3) {
+                        throw new Error('无效的喵数量');
+                    }
+                    base4 += digit.toString();
+                }
+
+                // 步骤七：Base-4转Big Integer
+                let bigInt = 0n;
+                for (const digit of base4) {
+                    bigInt = bigInt * 4n + BigInt(parseInt(digit));
+                }
+
+                // 步骤八：Big Integer转字节数组
+                const bytes = [];
+                while (bigInt > 0n) {
+                    bytes.unshift(Number(bigInt % 256n));
+                    bigInt = bigInt / 256n;
+                }
+
+                if (bytes.length === 0) {
+                    bytes.push(0);
+                }
+
+                // 步骤九：字节数组转文本
+                const decoder = new TextDecoder('utf-8');
+                const result = decoder.decode(new Uint8Array(bytes));
+
+                document.getElementById('outputText').value = result;
+                showAlert('解密成功！校验通过 ✓', 'success');
+
+                // 更新模式显示
+                document.getElementById('modeBadge').textContent = '解密模式';
+                document.getElementById('modeBadge').className = 'mode-badge mode-decrypt';
+
+            } catch (error) {
+                showAlert('解密失败：' + error.message, 'error');
+            }
+        }
+
+        // 复制结果
+        function copyResult() {
+            const output = document.getElementById('outputText');
+            if (!output.value) {
+                return;
+            }
+
+            output.select();
+            output.setSelectionRange(0, 99999);
+
+            navigator.clipboard.writeText(output.value).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.innerHTML = '<span>✓</span> 已复制';
+                copyBtn.classList.add('copied');
+
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<span>📋</span> 复制';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // 清空所有内容
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('outputText').value = '';
+            hideAlert();
+            updateChecksumInfo(false);
+
+            document.getElementById('modeBadge').textContent = '加密模式';
+            document.getElementById('modeBadge').className = 'mode-badge mode-encrypt';
+        }
+
+        // 监听输入框变化
+        document.getElementById('inputText').addEventListener('input', function() {
+            if (!this.value.trim()) {
+                hideAlert();
+            }
+        });
+    </script>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ryokuryuneko-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.ryokuryuneko-link:visited {
+  color: #adadad;
+}
+
+.ryokuryuneko-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .ryokuryuneko-link,
+  .ryokuryuneko-link:visited {
+    color: #666666;
+  }
+
+  .ryokuryuneko-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.ryokuryuneko.top/" target="_blank" rel="noreferrer" class="ryokuryuneko-link">
+        <span>© ∞ Ryokuryuneko</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>WZL</span>
+      </section>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
